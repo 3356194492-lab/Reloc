@@ -1,0 +1,35 @@
+name: Build Reloc IPA
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: 编译项目
+      run: |
+        xcodebuild -project Reloc.xcodeproj \
+          -scheme Reloc \
+          -configuration Release \
+          -sdk iphoneos \
+          CODE_SIGNING_ALLOWED=NO \
+          CODE_SIGNING_REQUIRED=NO \
+          CODE_SIGN_IDENTITY="" \
+          ONLY_ACTIVE_ARCH=NO
+
+    - name: 打包成 IPA
+      run: |
+        mkdir -p Payload
+        cp -R build/Release-iphoneos/Reloc.app Payload/
+        zip -r Reloc.ipa Payload
+
+    - name: 上传安装包
+      uses: actions/upload-artifact@v4
+      with:
+        name: Reloc-IPA
+        path: Reloc.ipa
